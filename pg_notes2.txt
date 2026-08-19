@@ -1,0 +1,15 @@
+Postgres
+uses sql as the query language
+relational db as a relation between multiple tables
+postgres creates a default admin db at installation called postgres
+we are using postgres image in a  docker container
+Connect to blog as bloguser : docker exec -it fastapi-postgres psql -U bloguser -d blog
+Connect as Admin postgres : docker exec -it fastapi-postgres psql -U postgres
+Open Container's Terminal Shell : docker exec -it fastapi-postgres bash
+docker exec: Instructs Docker to run a brand-new process inside an already running container.
+-i (interactive): Keeps standard input (STDIN) open, allowing you to send keyboard input to the container.
+-t (pseudo-TTY): Allocates a terminal interface so you get syntax colors, line breaks, autocompletion, and prompts instead of raw headless output.
+fastapi-postgres: The exact container name (or container ID) you want to enter.
+psql: The binary executable inside the container you want Docker to launch.
+-U bloguser: The PostgreSQL username/role you want to connect as.
+-d blog: The specific database you want to open directly.
