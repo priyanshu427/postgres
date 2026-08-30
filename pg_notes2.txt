@@ -1,15 +1,50 @@
 Postgres
-uses sql as the query language
-relational db as a relation between multiple tables
-postgres creates a default admin db at installation called postgres
-we are using postgres image in a  docker container
-Connect to blog as bloguser : docker exec -it fastapi-postgres psql -U bloguser -d blog
-Connect as Admin postgres : docker exec -it fastapi-postgres psql -U postgres
-Open Container's Terminal Shell : docker exec -it fastapi-postgres bash
-docker exec: Instructs Docker to run a brand-new process inside an already running container.
--i (interactive): Keeps standard input (STDIN) open, allowing you to send keyboard input to the container.
--t (pseudo-TTY): Allocates a terminal interface so you get syntax colors, line breaks, autocompletion, and prompts instead of raw headless output.
-fastapi-postgres: The exact container name (or container ID) you want to enter.
-psql: The binary executable inside the container you want Docker to launch.
--U bloguser: The PostgreSQL username/role you want to connect as.
--d blog: The specific database you want to open directly.
+# uses sql as the query language
+# relational db as a relation between multiple tables
+# postgres creates a default admin db at installation called postgres
+# we are using postgres image in a  docker container
+# Connect to blog as bloguser : docker exec -it fastapi-postgres psql -U bloguser -d blog
+# Connect as Admin postgres : docker exec -it fastapi-postgres psql -U postgres
+# Open Container's Terminal Shell : docker exec -it fastapi-postgres bash
+# docker exec: Instructs Docker to run a brand-new process inside an already running container.
+# -i (interactive): Keeps standard input (STDIN) open, allowing you to send keyboard input to the container.
+# -t (pseudo-TTY): Allocates a terminal interface so you get syntax colors, line breaks, autocompletion, and prompts instead of raw headless output.
+# fastapi-postgres: The exact container name (or container ID) you want to enter.
+# psql: The binary executable inside the container you want Docker to launch.
+# -U bloguser: The PostgreSQL username/role you want to connect as.
+# -d blog: The specific database you want to open directly.
+
+# creating a new user pglearn and a new db pgpractice in the fastapi-postgres container. names with pg_ are reserved by postgres for the internal engine
+# docker exec -it fastapi-postgres psql -U postgres -c "CREATE USER pglearn WITH PASSWORD 'password123';" creates a user pglearn
+# docker exec -it fastapi-postgres createdb -U postgres -O pglearn pgpractice. creates a db owned by pglearn.
+# docker exec -it fastapi-postgres psql -U pglearn -d pgpractice . connects to the db
+# docker exec -it fastapi-postgres psql -U postgres -c "GRANT ALL PRIVILEGES ON DATABASE pgpractice TO pglearn;". admin priveleges granted by admin user postgres
+-----------------------------------------------------------------------------------------
+# \l to list all databases in the container
+# \c "database_name" we can swtich between databases under the same user.
+# by default postgres doesnt give permission to the user to create a db the grant all permission only gives it for inside the db its assigned to. for it grant that privelege we need to log
+# in as superuser which is "postgres" for us. 
+# \c pgpractice postgres
+# ALTER USER pglearn CREATEDB;
+# CREATE DATABASE trash;
+DROP DATABASE trash; : deletes the entire database 
+postgres wont execute the command till there is a semicolon
+CREATE TABLE person(
+id INT,
+first_name VARCHAR(50),
+last_name VARCHAR(50),
+gender VARCHAR(7),
+date_of_birth);
+# creates a table called person and with the listed columns with their datatypes
+# \d describes the tables in the database and \d pgpractice describes the table 
+# constarints are when some inserts a new record in the table it should satisfy the constraints
+# id here uniquely identifies a row/person in the table
+# DROP TABLE person; deletes the table from the db.
+# BIGSERIAL datatype is a signed interger that auto increements.
+# CREATE TABLE person(
+id BIGSERIAL NOT NULL PRIMARY KEY, // not null constraint here specifies that this column must have a value
+first_name VARCHAR(50) NOT NULL,
+last_name VARCHAR(50) NOT NULL, 
+gender VARCHAR(7) NOT NULL,
+date_of_birth DATE NOT NULL,
+email VARCHAR NOT NULL);
