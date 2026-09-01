@@ -47,4 +47,49 @@ first_name VARCHAR(50) NOT NULL,
 last_name VARCHAR(50) NOT NULL, 
 gender VARCHAR(7) NOT NULL,
 date_of_birth DATE NOT NULL,
-email VARCHAR NOT NULL);
+email VARCHAR );
+# inserting a record in the table using insert into.
+# INSERT INTO person(
+    first_name,
+    last_name,
+    gender,
+    date_of_birth)
+    VALUES('Anne','Smith','FEMALE',DATE '1988-01-09'); // as date is not a string we represent it with DATE
+# RETURNING * at the end gives the output/displays of the created row    
+# mockaroo.com for mock_data
+# \? for help command section
+# \i FILE : executes commands from a file. wont work as psql is in our docker container while .sql file is on our host machine
+# docker exec -i fastapi-postgres psql -U pglearn -d pgpractice < person.sql : stream it in the container
+# SELECT * FROM person; . // * means select every column from the table. SELECT for selecting columns 
+# SELECT last_name FROM person;
+# ORDER BY is just to sort our data in a column in ascending or descending order.
+# SELECT * FROM person ORDER BY country_of_birth;   // by default arranged in ascending but ASC for specifying at the end
+# SELECT * FROM person ORDER BY country_of_birth DESC; // country_of_birth arranged in descending order. 
+# SELECT * FROM person ORDER BY id,country_of_birth DESC; // mutiple columns can also be sorted using ORDER BY. PostgreSQL processes multi-column ORDER BY clauses hierarchically from left to right. it only sorts using the second argument if there is a tie in the sorting. here we sorted by ids that cannot be duplicate so no conflict and country_of_birth is ignored during sorting.
+# SELECT DISTINCT country_of_birth FROM person ORDER BY country_of_birth; // distinct for removing duplicates from query
+# SELECT * FROM person WHERE gender='Male' AND (country_of_birth = 'Poland' OR country_of_birth = 'China'); // WHERE clause is use to filter the columns based on a conditions, AND is used to chain multiple conditions that need to be fulfilled and OR atleast 1 or more condition is true
+# SELECT 1 = 1; // postgres gives a default column and true. '=' is a comparison operator (=>, =< ,<> // this is for not equal to). used to filter data in the WHERE clause
+# SELECT * FROM person LIMIT 10; // we can specify the no. of records we want from the query using LIMIT. here only 10 records are displayed
+# SELECT * FROM person OFFSET 5 LIMIT 5; // here only 5 records are displayed after skipping the first five records
+# SELECT * FROM person OFFSET 5 FETCH FIRST 5 ROW ONLY; // does the same thing as LIMIT but this is a sql standard
+# SELECT * FROM person WHERE country_of_birth = 'Poland' AND country_of_birth = 'France' AND country_of_birth = 'Brazil'; // we are duplicating country_of_birth 3 times instead we can use SELECT * FROM person WHERE country_of_birth IN ('Poland','France','Brazil'); // IN takes a array of parameters and returns the results matching it.
+# SELECT * FROM person WHERE date_of_birth BETWEEN DATE '2000-05-11' AND '2012-06-18'; // filters date_of_birth between two dates.
+# SELECT * FROM person WHERE email LIKE '%@redcross.%'; // % means any character followed by what characters/pattern that needs to be matching 
+# SELECT * FROM person WHERE email LIKE '___@redcross.%'; // '_' when we dont want to specify a character but amount single of characters
+# SELECT * FROM person WHERE email ILIKE '%@Redcross.%'; // ILIKE makes it case insensitive
+# SELECT country_of_birth, COUNT(*) FROM person GROUP BY country_of_birth; // Here GROUP BY collapses individual rows into distinct buckets and COUNT(*) which is a aggregate function calculates the value for each bucket
+# Rule for GROUP BY that any unaggregated column like email in SELECT which is not in GROUP BY will throw an error as postgres dont know which email to display in the squashed single row
+# -- Creates a separate group for (Finland, Alice), (Finland, Bob), etc. for mutiple column GROUP BY
+SELECT country_of_birth, first_name, COUNT(*) 
+FROM person 
+GROUP BY country_of_birth, first_name;
+# SELECT country_of_birth, COUNT(*) FROM person GROUP BY country_of_birth HAVING COUNT(*)>5 ORDER BY country_of_birth; // HAVING lets us do extra filter after aggregation.
+-----------------------------------------------------------------------------------------------------------------------------------
+# NUMERIC is the industry standard over MONEY
+# 
+#
+#
+#
+#
+#
+#
