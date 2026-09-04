@@ -86,7 +86,40 @@ GROUP BY country_of_birth, first_name;
 # SELECT country_of_birth, COUNT(*) FROM person GROUP BY country_of_birth HAVING COUNT(*)>5 ORDER BY country_of_birth; // HAVING lets us do extra filter after aggregation.
 -----------------------------------------------------------------------------------------------------------------------------------
 # NUMERIC is the industry standard over MONEY
-# 
+# SELECT MAX(price) FROM car; // we get maximum value of the column price
+# SELECT MIN(price) FROM car; // we get minimum value of the column price
+# SELECT ROUND(AVG(price)) FROM car; // we get average value of the column price. ROUND is used to roundof the value we get
+# SELECT make,model,MIN(price) FROM car GROUP BY make,model; // postgres first creates buckets for make+model and then checks for the min value in each bucket
+# SELECT SUM(price) FROM car; 
+# SELECT make,SUM(price) FROM car GROUP BY make;
+# SELECT factorial(5); // for factorial 
+# SELECT 10%3; // gets remainder
+# SELECT id,make,model,price , ROUND(price*0.10,2) , ROUND((price - price*0.10),2) FROM car; // gives the rounded discounted price
+# by default postgres uses the function name as column name if not specified. AS used for overwriting or assigning a new column a alias
+# SELECT id,make,model,price AS original_price , ROUND(price*0.10,2) AS ten_percent , ROUND((price - price*0.10),2) AS discounted_price FROM car;
+# SELECT COALESCE(null,null,1) AS num; // for handling default value when there is nothing. here if the first or multiple parameter is null then it defaults to 1.
+# SELECT COALESCE(email,'email not provided') FROM person; 
+# NULLIF(argument1,argument2) if both argument are equal then result is null otherwise the first argument is returned
+# SELECT 10 / NULLIF(2,9); // returns 5 . SELECT 10 / NULLIF(0,0); // returns 10;
+# SELECT COALESCE(10/NULLIF(0,0), 0); // returns 0 as the first argument is null 
+# SELECT NOW(); // gives the current timestamp(combination of DATE,TIME,TIMEZONE)
+# SELECT NOW()::DATE; // gives date
+# SELECT (NOW() - INTERVAL '10 YEARS')::DATE; // subtracts 10 years from the current time and casts a DATE instead of the full timestamp
+# SELECT EXTRACT(YEAR FROM NOW()); // returns the year only
+# SQL Convention Note: Single quotes (') are strictly for string literals (data values like 'BMW'), while double quotes (") are strictly for identifiers (table names, column names, and aliases).
+# The Rules for Unquoted Aliases: Must begin with an underscore (_) or a letter (a-z), Can only contain letters, digits, and underscores,Cannot contain symbols like %, -, @, or spaces but "" can be used to bypass it.
+# casting(::) changes type from a timestamp to something like date ,etc . EXTRACT returns granular units like date,year,etc simply as NUMERIC.
+# SELECT *, AGE(NOW()::DATE , date_of_birth) AS age FROM person; // AGE calculates the age
+# SELECT *, EXTRACT(YEAR FROM (AGE(NOW() , date_of_birth))) AS age FROM person;  
+# SELECT *, 
+  (EXTRACT(YEAR FROM AGE(NOW(), date_of_birth)) * 12) + 
+   EXTRACT(MONTH FROM AGE(NOW(), date_of_birth)) AS total_months
+FROM person; // a bit cleaner 
+# PRIMARY KEY : uniquely identifies a record in a table. we cannot insert another record with the same primary key as it acts like a constraint.There can only be one PRIMARY kEY per table
+# ALTER TABLE person DROP CONSTRAINT person_pkey; // here person_pkey is generated constraint by postgres to implement primary key on column id for our table. drops the PRIMARY KEY constraint from the table
+# ALTER TABLE person ADD PRIMARY KEY (id); // mutiple columns can be added for the PRIMARY KEY and then it creates a composite primary key. now those columns will together define a record and a primary key cannot be null
+# 2:40
+#
 #
 #
 #
