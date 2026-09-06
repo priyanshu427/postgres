@@ -37,7 +37,7 @@ gender VARCHAR(7),
 date_of_birth);
 # creates a table called person and with the listed columns with their datatypes
 # \d describes the tables in the database and \d pgpractice describes the table 
-# constarints are when some inserts a new record in the table it should satisfy the constraints
+# constraints are when some inserts a new record in the table it should satisfy the constraints
 # id here uniquely identifies a row/person in the table
 # DROP TABLE person; deletes the table from the db.
 # BIGSERIAL datatype is a signed interger that auto increements.
@@ -118,10 +118,20 @@ FROM person; // a bit cleaner
 # PRIMARY KEY : uniquely identifies a record in a table. we cannot insert another record with the same primary key as it acts like a constraint.There can only be one PRIMARY kEY per table
 # ALTER TABLE person DROP CONSTRAINT person_pkey; // here person_pkey is generated constraint by postgres to implement primary key on column id for our table. drops the PRIMARY KEY constraint from the table
 # ALTER TABLE person ADD PRIMARY KEY (id); // mutiple columns can be added for the PRIMARY KEY and then it creates a composite primary key. now those columns will together define a record and a primary key cannot be null
-# 2:40
-#
-#
-#
+# unique constraint is different than primary key as it has unique value per column but isnt used to identify a unique row 
+# ALTER TABLE person ADD CONSTRAINT unique_email_address UNIQUE (email); // unique_email_address is the name of the unique constraint and UNIQUE keyword defines it . we can have mutiple columns of it.
+# ALTER TABLE person ADD UNIQUE (email); // now the constraint name here is defined by postgres
+# ALTER TABLE person DROP CONSTRAINT unique_email_address;
+# ALTER TABLE person ADD CONSTRAINT gender_constraint CHECK (gender = 'Male' OR gender = 'Female'); // check constraint lets us add a constraint based on a boolean condition . here gender column can only have male or female as values
+# DELETE FROM person WHERE id = '2' AND country_of_birth = 'ENGLAND'; // deletes a record which fulfils the where clause. not specifying where clause deletes all records
+# UPDATE person SET email = 'updatetest@gmail.com' WHERE id = '1'; // here SET lets us pass an array of columns that can be updated. update in postgres is a append only operation therefore the original first row is discarded and the new one is written to the end of the physical file or disk page
+# UPDATE person SET first_name = 'Kei',last_name = 'tsukishima', email = 'tsukishimakei@gmail.com' WHERE id = '1';
+# ON CONFLICT is useful for error handling for constraints when we dont want to return a error. it is useful as we dont want our db to crash by an error in certain cases
+# INSERT INTO person (id,first_name, last_name, email, gender, date_of_birth, country_of_birth) VALUES (1,'Corette', 'Farge', 'cfarge1@reuters.com', 'Female', '2026-05-04', 'China') ON CONFLICT (id) DO NOTHING; // this doesnt throw an error on confict of keys as id=1 already exists and performs no inserts. we can pass any column with constraint like unique constraint if a column with no constraints is passed it fails
+# INSERT INTO person (id,first_name, last_name, email, gender, date_of_birth, country_of_birth) VALUES (1,'Corette', 'Farge', 'cfarge1@reuters.com', 'Female', '2026-05-04', 'China') ON CONFLICT (id) DO UPDATE SET country_of_birth=EXCLUDED.country_of_birth , gender=EXCLUDED.gender; // here email signifies the already exisiting email in the table while EXCLUDED.email refers to the one thats about to be inserted . 
+# we use upsert(insert+update) when we want to perform the query instead of just doing nothing. 
+# ON CONFLICT DO UPDATE lets us overwrite exisiting data or otherwise insert a new row. it is helpful when a user tries to register with two different emails but we want the latest one as registered.
+# 3:16
 #
 #
 #
