@@ -131,7 +131,37 @@ FROM person; // a bit cleaner
 # INSERT INTO person (id,first_name, last_name, email, gender, date_of_birth, country_of_birth) VALUES (1,'Corette', 'Farge', 'cfarge1@reuters.com', 'Female', '2026-05-04', 'China') ON CONFLICT (id) DO UPDATE SET country_of_birth=EXCLUDED.country_of_birth , gender=EXCLUDED.gender; // here email signifies the already exisiting email in the table while EXCLUDED.email refers to the one thats about to be inserted . 
 # we use upsert(insert+update) when we want to perform the query instead of just doing nothing. 
 # ON CONFLICT DO UPDATE lets us overwrite exisiting data or otherwise insert a new row. it is helpful when a user tries to register with two different emails but we want the latest one as registered.
-# 3:16
+# we cannot write create command for person first as it requires car table being present cause of the the reference in foreign key.
+# here we have a one-to-one relationship as one person can own one car and vice versa.
+# car_id BIGINT REFERENCES car(id), UNIQUE(car_id) // here REFERENCES is used to asign car_id as a foreign key to the id column in table car and car_id here can only be unique. 
+# a foreign key can only be assigned if that key exists as a primary key in the referenced relation.
+# \x for expanded display
+# a join links to tables on any valid boolean condition. inner join takes whatever is common in both tables if we have a record that is present inside both tables (i.e a foreign key) and then we get a new combined record .
+# SELECT * FROM person JOIN car ON person.car_id = car.id; // inner join we dont see adriana here they dont have a car_id.
+# SELECT person.first_name,car.make,car.model,car.price FROM person JOIN car ON person.car_id = car.id; // selecting a few columns from each table.
+# An INNER JOIN pairs rows from two tables whenever the condition in the ON clause evaluates to TRUE. If a row in Table A has no matching row in Table B under that condition, both rows are dropped from the final output.
+# SELECT *  FROM person LEFT JOIN car ON person.car_id = car.id // LEFT JOIN matches rows using the ON condition like an INNER JOIN,but keeps all rows from the left table (person) even if there is no match, populating the right table's columns (car) with NULL.
+# WHERE car.* IS NULL; // PostgreSQL checks whether every single column belonging to the car side of that joined row is NULL.
+# WHERE car.id IS NULL; // primary key is used in production standard sql as car.* is postgres specific
+# EXPLAIN ANALYZE SELECT * FROM person WHERE id = 1; // shows cost,execution and planning time of a query.
+# we cannot delete a record from car if there is a foreign key that is referenced to it by a foreign key from another table. to remove that record we need to either remove that foreign key from the another table or we can update the key thats its referenced to
+# ON DELETE CASCADE not recommended as postgres will enforce the foreign key constraint leading to child deletions across multiple tables but its useful for stuff like user profile,post,comments,etc.
+# docker exec fastapi-postgres psql -U pglearn -d pgpractice -c "\copy (SELECT * FROM person LEFT JOIN car ON car.id = person.car_id) TO STDOUT WITH CSV HEADER" > results.csv // The container runs the query, dumps the raw CSV stream to its standard output (STDOUT), and your host shell redirects (>) that output straight into a real results.csv file inside your current project folder.alternative is copy to the os_filesystem in the container and copy locally
+# SELECT nextval('person_id_seq'::regclass); // nextval function increments a sequence each time by increementing the last_value by 1 as the datatype for id was BIGSERIAL.
+# SELECT * FROM person_id_seq; // shows the last value in the  sequence.
+# ALTER SEQUENCE person_id_seq RESTART WITH 4; // we can RESTART the sequence so the next id in table gets that value 
+# BIGSERIAL: Syntactic sugar(not a data type itself) that creates an 8-byte BIGINT, creates a corresponding sequence object, and assigns nextval('sequence_name') as the default.
+# SELECT last_value, is_called FROM person_id_seq;
+-- OR via the system view:
+SELECT * FROM pg_sequences WHERE sequencename = 'person_id_seq'; // for modern postgres but both work
+
+#
+#
+#
+#
+#
+#
+#
 #
 #
 #
