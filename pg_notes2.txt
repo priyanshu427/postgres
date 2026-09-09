@@ -154,7 +154,17 @@ FROM person; // a bit cleaner
 # SELECT last_value, is_called FROM person_id_seq;
 -- OR via the system view:
 SELECT * FROM pg_sequences WHERE sequencename = 'person_id_seq'; // for modern postgres but both work
-
+# SELECT * FROM pg_available_extensions; // listing plugins for postgres
+# UUID(universally unique identfier) : this are universally generated number useful for primary keys and globally unique(infinitely small possibility for duplicate). its 128 bit number and it uses mutiple things like physical mac address ,random no.s , pseudorandom no.s ,etc.
+# CREATE EXTENSION IF NOT EXISTS "uuid-ossp"; // for adding extensions. not needed in PostgreSQL 13 as it is already exists in engine
+# SELECT gen_random_uuid(); // for generating a random uuid
+# CREATE TABLE person (
+    id UUID NOT NULL PRIMARY KEY DEFAULT gen_random_uuid(),
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL
+); // gen_random_uuid() is the function where PostgreSQL automatically generates a fresh random UUIDv4 natively
+#  protects from malicious attacks trying to mine data or modify db. uuid being globally unique migration to a different db without conflicts is possible
+# 4:06
 #
 #
 #
