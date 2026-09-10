@@ -164,11 +164,15 @@ SELECT * FROM pg_sequences WHERE sequencename = 'person_id_seq'; // for modern p
     last_name VARCHAR(50) NOT NULL
 ); // gen_random_uuid() is the function where PostgreSQL automatically generates a fresh random UUIDv4 natively
 #  protects from malicious attacks trying to mine data or modify db. uuid being globally unique migration to a different db without conflicts is possible
-# 4:06
-#
-#
-#
-#
+# CREATE TABLE car (
+    id UUID NOT NULL PRIMARY KEY DEFAULT gen_random_uuid(), // gen_random_uuid() is the function that generates a random uuid each time. data type is uuid here
+    make VARCHAR(100) NOT NULL,
+    model VARCHAR(100) NOT NULL,
+    price NUMERIC(19, 2) NOT NULL CHECK (price > 0));
+# car_id UUID REFERENCES car(id), // this is required as car_id here is also  a uuid 
+# SELECT * FROM person JOIN car ON person.car_id = car.car_uid;
+# SELECT * FROM person JOIN car USING (car_uid); // can be used to join if the name of foreign key and referenced primary key is same
+# 
 #
 #
 #
